@@ -5,6 +5,10 @@ const path = require('path');
 require('dotenv').config();
 
 
+// Après
+const BASE_PHP = process.env.PHP_URL || "http://localhost:3000/Projet_WEB_A";
+
+
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, {
@@ -64,7 +68,7 @@ function demarrerChrono(partie_id, temps, tempsPause, pseudo) {
             delete chronos[partie_id];
             io.to(`partie_${partie_id}`).emit('temps_ecoule');
 
-            fetch(`http://localhost:3000/Projet_WEB_A/game.php?Action=MsgNonEnvoye&code=${partie_id}`)
+            fetch(`${BASE_PHP}/game.php?Action=MsgNonEnvoye&code=${partie_id}`)
                 .then(res => res.json())
                 .then(async result => {
 
@@ -85,7 +89,7 @@ function demarrerChrono(partie_id, temps, tempsPause, pseudo) {
                     if (result.tourActuel.action_createur === null && result.tourActuel.action_adversaire === null) {
 
                         console.log("Aucune Reponse => Pas d'appel IA");
-                        await fetch(`http://localhost:3000/Projet_WEB_A/game.php?Action=MAJ_Tour&code=${partie_id}`)
+                        await fetch(`${BASE_PHP}/game.php?Action=MAJ_Tour&code=${partie_id}`)
                         io.to(`partie_${partie_id}`).emit('RoundAnnule', { Tour: result.tourActuel.numero });
                         return;
                     }
@@ -101,7 +105,7 @@ function demarrerChrono(partie_id, temps, tempsPause, pseudo) {
                     }
                     console.log("Verdict: ", verdict);
 
-                    fetch(`http://localhost:3000/Projet_WEB_A/game.php?Action=Verdict&code=${partie_id}`, {
+                    fetch(`${BASE_PHP}/game.php?Action=Verdict&code=${partie_id}`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/x-www-form-urlencoded'
@@ -124,7 +128,7 @@ function demarrerChrono(partie_id, temps, tempsPause, pseudo) {
                                 }
                                 joueurs_connectes[dataVerdictParsed.adversaire.pseudo].emit('Victoire', ({ NomRoyaume: dataVerdictParsed.adversaire.NomRoyaume, HistoireFinale: HistoireFinale }))
                                 joueurs_connectes[dataVerdictParsed.createur.pseudo].emit('Defaite', ({ NomRoyaume: dataVerdictParsed.createur.NomRoyaume, HistoireFinale: HistoireFinale }))
-                                await fetch(`http://localhost:3000/Projet_WEB_A/game.php?Action=FinPartie&code=${partie_id}`, {
+                                await fetch(`${BASE_PHP}/game.php?Action=FinPartie&code=${partie_id}`, {
                                     method: 'POST',
                                     headers: {
                                         'Content-Type': 'application/x-www-form-urlencoded'
@@ -153,7 +157,7 @@ function demarrerChrono(partie_id, temps, tempsPause, pseudo) {
                                 }
                                 joueurs_connectes[dataVerdictParsed.adversaire.pseudo].emit('Defaite', ({ NomRoyaume: dataVerdictParsed.adversaire.NomRoyaume, HistoireFinale: HistoireFinale }))
                                 joueurs_connectes[dataVerdictParsed.createur.pseudo].emit('Victoire', ({ NomRoyaume: dataVerdictParsed.createur.NomRoyaume, HistoireFinale: HistoireFinale }))
-                                await fetch(`http://localhost:3000/Projet_WEB_A/game.php?Action=FinPartie&code=${partie_id}`, {
+                                await fetch(`${BASE_PHP}/game.php?Action=FinPartie&code=${partie_id}`, {
                                     method: 'POST',
                                     headers: {
                                         'Content-Type': 'application/x-www-form-urlencoded'
@@ -174,7 +178,7 @@ function demarrerChrono(partie_id, temps, tempsPause, pseudo) {
                                     })
                                 return;
                             }
-                            await fetch(`http://localhost:3000/Projet_WEB_A/game.php?Action=MAJ_Tour&code=${partie_id}`)
+                            await fetch(`${BASE_PHP}/game.php?Action=MAJ_Tour&code=${partie_id}`)
                             io.to(`partie_${partie_id}`).emit('VerdictJuge', { Tour: result.tourActuel.numero, verdict: verdict, partie: dataVerdictParsed });
                         })
                         .catch(err => {
@@ -307,7 +311,7 @@ io.on('connection', (socket) => {
             console.log(`${pseudo} a abandonné la partie ${partie_id}`);
             parties_config[partie_id].joueurs = parties_config[partie_id].joueurs.filter(el => el !== pseudo);
             console.log('MAJ de parties_config:', parties_config);
-            fetch(`http://localhost:3000/Projet_WEB_A/game.php?Action=FinPartie&code=${partie_id}`, {
+            fetch(`${BASE_PHP}/game.php?Action=FinPartie&code=${partie_id}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded'
@@ -342,7 +346,7 @@ io.on('connection', (socket) => {
     socket.on('EnvoiAction', (data) => {
         socket.join(`partie_${data.code}`);
 
-        fetch('http://localhost:3000/Projet_WEB_A/game.php?Action=AjoutMsg', {
+        fetch(`${BASE_PHP}/game.php?Action=AjoutMsg`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -382,7 +386,7 @@ io.on('connection', (socket) => {
                             io.to(`partie_${data.code}`).emit('ErreurReponse');
                             return;
                         }
-                        await fetch(`http://localhost:3000/Projet_WEB_A/game.php?Action=Verdict&code=${data.code}`, {
+                        await fetch(`${BASE_PHP}/game.php?Action=Verdict&code=${data.code}`, {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/x-www-form-urlencoded'
@@ -408,7 +412,7 @@ io.on('connection', (socket) => {
                                     }
                                     joueurs_connectes[dataVerdictParsed.createur.pseudo].emit('Defaite', ({ NomRoyaume: dataVerdictParsed.createur.NomRoyaume, HistoireFinale: HistoireFinale }))
                                     joueurs_connectes[dataVerdictParsed.adversaire.pseudo].emit('Victoire', { NomRoyaume: dataVerdictParsed.adversaire.NomRoyaume, HistoireFinale: HistoireFinale })
-                                    await fetch(`http://localhost:3000/Projet_WEB_A/game.php?Action=FinPartie&code=${data.code}`, {
+                                    await fetch(`${BASE_PHP}/game.php?Action=FinPartie&code=${data.code}`, {
                                         method: 'POST',
                                         headers: {
                                             'Content-Type': 'application/x-www-form-urlencoded'
@@ -438,7 +442,7 @@ io.on('connection', (socket) => {
                                     }
                                     joueurs_connectes[dataVerdictParsed.adversaire.pseudo].emit('Defaite', ({ NomRoyaume: dataVerdictParsed.adversaire.NomRoyaume, HistoireFinale: HistoireFinale }))
                                     joueurs_connectes[dataVerdictParsed.createur.pseudo].emit('Victoire', ({ NomRoyaume: dataVerdictParsed.createur.NomRoyaume, HistoireFinale: HistoireFinale }))
-                                    await fetch(`http://localhost:3000/Projet_WEB_A/game.php?Action=FinPartie&code=${data.code}`, {
+                                    await fetch(`${BASE_PHP}/game.php?Action=FinPartie&code=${data.code}`, {
                                         method: 'POST',
                                         headers: {
                                             'Content-Type': 'application/x-www-form-urlencoded'
@@ -458,7 +462,7 @@ io.on('connection', (socket) => {
                                         })
                                     return;
                                 }
-                                await fetch(`http://localhost:3000/Projet_WEB_A/game.php?Action=MAJ_Tour&code=${data.code}`)
+                                await fetch(`${BASE_PHP}/game.php?Action=MAJ_Tour&code=${data.code}`)
                                 io.to(`partie_${data.code}`).emit('VerdictJuge', { Tour: result.tourActuel.numero, verdict: verdict, partie: dataVerdictParsed });
                             })
                             .catch(err => {
