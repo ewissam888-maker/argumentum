@@ -7,7 +7,7 @@ require('dotenv').config();
 
 // Après
 const BASE_PHP = process.env.PHP_URL || "http://localhost:3000/Projet_WEB_A";
-
+console.log("BASE_PHP =", BASE_PHP);
 
 const app = express();
 const server = http.createServer(app);
