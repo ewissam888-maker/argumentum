@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Chroniques des Royaumes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../game.css">
+  <script src="http://localhost:3001/socket.io/socket.io.js"></script>
+  <script src="game.js" defer></script>
+</head>
+
+<body>
+
+  <div class="arena">
+
+    <!-- ══ HEADER ══ -->
+    <header class="header">
+      <div class="war-title">⚔ Chroniques des Royaumes</div>
+      <div>
+        <span class="tour-badge" id="tour-badge">Tour</span>
+        <span class="tour-num" id="tour-num">1</span>
+      </div>
+      <span class="phase-label attaque" id="phase-label">Attaque</span>
+    </header>
+
+    <!-- ══ BATTLEFIELD ══ -->
+    <div class="battlefield">
+
+      <!-- ROYAUME JOUEUR -->
+      <div style="display: flex; flex-direction: column; gap: 20px; position: sticky; top: 80px; height: fit-content;">
+        <aside class="royaume" id="royaume-joueur">
+          <div class="royaume-header">
+            <span class="royaume-embleme">🏰</span>
+            <div class="royaume-nom" id="joueur-nom">Mon Royaume</div>
+            <div class="royaume-joueur">Toi</div>
+          </div>
+
+          <div class="hp-section">
+            <div class="hp-label">
+              <span>Forteresse</span>
+              <span class="hp-valeur" id="joueur-hp-txt">100 / 100</span>
+            </div>
+            <div class="hp-track">
+              <div class="hp-fill haut" id="joueur-hp-bar" style="width:100%"></div>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-item">
+              <span class="stat-icone">💰</span>
+              <span class="stat-val" id="joueur-or">-</span>
+              <span class="stat-nom">Or</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-icone">🌾</span>
+              <span class="stat-val" id="joueur-vivres">-</span>
+              <span class="stat-nom">Vivres</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-icone">⚔️</span>
+              <span class="stat-val" id="joueur-soldats">-</span>
+              <span class="stat-nom">Soldats</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-icone">🛡️</span>
+              <span class="stat-val" id="joueur-def">-</span>
+              <span class="stat-nom">Défense</span>
+            </div>
+          </div>
+
+          <div class="moral-section">
+            <span class="moral-label">Moral des troupes</span>
+            <div class="moral-track">
+              <div class="moral-fill" id="joueur-moral-bar" style="width:50%"></div>
+            </div>
+            <div class="moral-stars">
+              <div class="moral-star"></div>
+              <div class="moral-star"></div>
+              <div class="moral-star"></div>
+            </div>
+          </div>
+
+
+          <div>
+            <span class="historique-titre">Actions précédentes</span>
+            <div class="historique-liste" id="historique-joueur">
+              <div class="historique-item" style="color:rgba(240,224,192,.2); font-style:italic;">Aucune action pour
+                l'instant.</div>
+            </div>
+          </div>
+        </aside>
+
+
+
+
+        <div class="conseiller-zone">
+
+          <div class="conseiller-header">
+            <span class="conseiller-icone">🧙</span>
+            <span class="conseiller-titre">Conseil du Sage</span>
+            <span class="conseiller-soustitre">Dernière action</span>
+          </div>
+
+          <div class="conseiller-body">
+
+            <div class="conseiller-messages" id="conseiller-messages">
+
+              <!-- Exemple tour 2 (plus ancien, en haut) -->
+              <div class="conseil-msg">
+                <div class="conseil-avatar">🧙</div>
+                <div class="conseil-bulle">
+                  <span class="conseil-tour">Tour 2 — Attaque · Score 48/100</span>
+                  <div class="conseil-bloc">
+                    <span class="conseil-bloc-label">📜 Pourquoi ce résultat</span>
+                    <span class="conseil-bloc-texte">Votre assaut manquait de précision tactique. Le juge a salué
+                      l'ardeur mais pénalisé l'absence de contexte météorologique et de ruse narrative.</span>
+                  </div>
+
+
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+
+
+
+
+
+
+
+
+      </div>
+
+      <!-- CENTRE -->
+      <main class="centre">
+
+        <!-- Chrono -->
+        <div class="chrono-section">
+          <div class="chrono-wrap">
+            <span class="chrono-icone">⏳</span>
+            <div>
+              <div class="chrono-num" id="chrono-num">2:00</div>
+              <div class="chrono-label">Temps restant</div>
+            </div>
+            <span class="chrono-icone" id="chrono-status">⚔️</span>
+          </div>
+          <div class="chrono-track">
+            <div class="chrono-fill" id="chrono-bar" style="width:100%"></div>
+          </div>
+        </div>
+
+        <!-- Zone narrative -->
+        <div class="narrative-section">
+          <div class="narrative-header">
+            <span style="font-size:.9rem">📜</span>
+            <span class="narrative-header-titre">Chronique de la guerre</span>
+          </div>
+          <div class="chat-zone" id="chat-zone">
+            <div class="msg ia">
+              <div class="msg-avatar">⚖</div>
+              <div class="msg-bulle">
+                La guerre commence. Deux royaumes se font face dans la brume du matin. Chaque mot prononcé sera jugé,
+                chaque stratégie pesée. Que les plus éloquents survivent.
+                <br><br>
+                <strong style="font-family:'Cinzel',serif;font-size:.75rem;color:var(--or-fonce);">Tour 1 — Phase
+                  d'Attaque.</strong> Décris ton action en moins de 2 minutes.
+              </div>
+            </div>
+          </div>
+          <div class="ia-pense" id="ia-pense">
+            <div class="point"></div>
+            <div class="point"></div>
+            <div class="point"></div>
+            <span>Le Conseil des Anciens délibère…</span>
+          </div>
+        </div>
+
+        <!-- Zone Action -->
+        <div class="action-section">
+          <div class="action-header">
+            <div>
+              <div class="action-titre" id="action-titre">Choisir ton action</div>
+              <div class="action-sous-titre" id="action-sous-titre">Chaque action consomme des ressources</div>
+            </div>
+          </div>
+          <div class="action-body">
+
+            <div class="action-tabs">
+              <button class="action-tab atk actif" onclick="changerAction('atk')" id="tab-atk">⚔ Attaquer</button>
+              <button class="action-tab def" onclick="changerAction('def')" id="tab-def">🛡 Défendre</button>
+              <button class="action-tab eco" onclick="changerAction('eco')" id="tab-eco">💰 Économiser</button>
+              <button class="action-tab sab" onclick="changerAction('sab')" id="tab-sab">🕵 Saboter<span
+                  class="cost-tag">30 or</span></button>
+              <button class="action-tab mer" onclick="changerAction('mer')" id="tab-mer">⚡ Mercenaire<span
+                  class="cost-tag">60 or</span></button>
+            </div>
+
+            <div class="action-desc" id="action-desc">
+              Décris ton attaque : armée, tactique, météo, moral, ruse… Plus c'est éloquent et cohérent avec le
+              contexte, plus les dégâts seront importants.
+            </div>
+
+            <textarea class="champ-input" id="texte-action"
+              placeholder="Décris ton action ici… Sois éloquent, précis, créatif." maxlength="500"
+              oninput="updateCounter()"></textarea>
+            <div class="char-counter"><span id="char-count">0</span> / 500 caractères</div>
+
+            <div class="action-footer">
+              <div class="attente-adversaire" id="attente-adv">
+                <div class="point"></div>
+                <div class="point"></div>
+                <div class="point"></div>
+                <span>En attente de l'adversaire…</span>
+              </div>
+              <div style="display:flex;gap:10px;margin-left:auto">
+                <button class="btn-soumettre atk" id="btn-soumettre" onclick="soumettre()">Envoyer mon action ⚔</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+
+      <!-- ROYAUME ENNEMI -->
+      <aside class="royaume ennemi" id="royaume-ennemi">
+        <div class="royaume-header">
+          <span class="royaume-embleme">🔥</span>
+          <div class="royaume-nom" id="ennemi-nom">Royaume Adverse</div>
+          <div class="royaume-joueur">Adversaire</div>
+        </div>
+
+        <div class="hp-section">
+          <div class="hp-label">
+            <span>Forteresse</span>
+            <span class="hp-valeur" id="ennemi-hp-txt">100 / 100</span>
+          </div>
+          <div class="hp-track">
+            <div class="hp-fill haut" id="ennemi-hp-bar" style="width:100%"></div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-icone">💰</span>
+            <span class="stat-val" id="ennemi-or">-</span>
+            <span class="stat-nom">Or</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-icone">🌾</span>
+            <span class="stat-val" id="ennemi-vivres">-</span>
+            <span class="stat-nom">Vivres</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-icone">⚔️</span>
+            <span class="stat-val" id="ennemi-soldats">-</span>
+            <span class="stat-nom">Soldats</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-icone">🛡️</span>
+            <span class="stat-val" id="ennemi-def">-</span>
+            <span class="stat-nom">Défense</span>
+          </div>
+        </div>
+
+        <div class="moral-section">
+          <span class="moral-label">Moral des troupes</span>
+          <div class="moral-track">
+            <div class="moral-fill" id="ennemi-moral-bar" style="width:70%"></div>
+          </div>
+          <div class="moral-stars">
+            <div class="moral-star"></div>
+            <div class="moral-star"></div>
+            <div class="moral-star"></div>
+
+          </div>
+        </div>
+
+        <div>
+          <span class="historique-titre">Actions précédentes</span>
+          <div class="historique-liste" id="historique-ennemi">
+            <div class="historique-item" style="color:rgba(240,224,192,.2); font-style:italic;">Aucune action pour
+              l'instant.</div>
+          </div>
+        </div>
+      </aside>
+
+    </div><!-- /battlefield -->
+
+    <!-- ══ CONSEILLER DU SAGE ══ -->
+
+
+    <!-- EVENT LOG -->
+    <div class="event-log" id="event-log">
+      <div class="event-item recent">
+        <div class="event-dot"></div>
+        <span>La guerre commence — Tour 1</span>
+      </div>
+    </div>
+
+  </div><!-- /arena -->
+
+
+  <!-- ══ MODAL FIN DE PARTIE ══ -->
+  <div class="modal-backdrop" id="modal-fin">
+    <div class="modal-fin">
+      <div class="fin-titre" id="fin-titre">⚔ La Guerre est Finie ⚔</div>
+
+      <div class="fin-vainqueur">
+        <span class="fin-crown" id="fin-crown">👑</span>
+        <div class="fin-vainqueur-nom" id="fin-vainqueur-nom">Royaume de Valdris</div>
+        <div class="fin-sous" id="fin-sous">a triomphé après 6 tours de guerre</div>
+      </div>
+
+      <div class="fin-sep">
+        <div class="fin-sep-ligne"></div>
+        <span class="fin-sep-txt">Chronique de la guerre</span>
+        <div class="fin-sep-ligne"></div>
+      </div>
+
+      <div class="chronique" id="chronique-texte">
+        Le Conseil des Anciens rédige la chronique…
+      </div>
+
+      <div class="fin-sep">
+        <div class="fin-sep-ligne"></div>
+        <span class="fin-sep-txt">Statistiques</span>
+        <div class="fin-sep-ligne"></div>
+      </div>
+
+      <div class="fin-stats">
+        <div class="fin-stat-item">
+          <span class="fin-stat-val" id="stat-tours">6</span>
+          <span class="fin-stat-label">Tours disputés</span>
+        </div>
+        <div class="fin-stat-item">
+          <span class="fin-stat-val" id="stat-meilleur-score">87</span>
+          <span class="fin-stat-label">Meilleur score éloquence</span>
+        </div>
+        <div class="fin-stat-item">
+          <span class="fin-stat-val" id="stat-dmg-joueur">243</span>
+          <span class="fin-stat-label">Dégâts infligés</span>
+        </div>
+        <div class="fin-stat-item">
+          <span class="fin-stat-val" id="stat-dmg-ennemi">189</span>
+          <span class="fin-stat-label">Dégâts reçus</span>
+        </div>
+      </div>
+
+      <button class="btn-rejouer" onclick="window.location.href='index.html'">↩ Retour au salon</button>
+    </div>
+  </div>
+
+
+  <script>
+    // ══════════════════════════════════════════════════
+    // ÉTAT DU JEU
+    // ══════════════════════════════════════════════════
+
+
+
+
+
+
+    // ══════════════════════════════════════════════════
+    // INTERFACE
+    // ══════════════════════════════════════════════════
+
+
+
+
+
+    function updateCounter() {
+      const v = document.getElementById('texte-action').value.length;
+      document.getElementById('char-count').textContent = v;
+    }
+
+    // ══════════════════════════════════════════════════
+    // CHRONOMETRE
+    // ══════════════════════════════════════════════════
+
+
+
+    // ══════════════════════════════════════════════════
+    // MESSAGERIE
+    // ══════════════════════════════════════════════════
+
+    function ajouterMsg(texte, type) {
+      const zone = document.getElementById('chat-zone');
+      const avatars = { ia: '⚖', joueur: '⚔', ennemi: '🔥' };
+      const div = document.createElement('div');
+      div.className = 'msg ' + (type === 'ennemi' ? 'ennemi-msg' : type);
+      div.innerHTML = `
+    <div class="msg-avatar">${avatars[type] || '⚖'}</div>
+    <div class="msg-bulle">${texte}</div>
+  `;
+      zone.appendChild(div);
+      zone.scrollTop = zone.scrollHeight;
+    }
+
+    function ajouterVerdict(texte, score, dmg, typeAtk) {
+      const zone = document.getElementById('chat-zone');
+      const div = document.createElement('div');
+      div.className = 'verdict';
+      div.innerHTML = `${texte}<span class="score-inline">Score d'éloquence : ${score}/100 — ${dmg > 0 ? '⚔ ' + dmg + ' dégâts' : '🛡 ' + Math.abs(dmg) + ' dégâts bloqués'}</span>`;
+      zone.appendChild(div);
+      zone.scrollTop = zone.scrollHeight;
+      flashDommage(dmg, typeAtk);
+    }
+
+    function flashDommage(dmg, type) {
+      const zone = document.getElementById('chat-zone');
+      const div = document.createElement('div');
+      div.className = 'damage-flash ' + type;
+      div.textContent = dmg > 0 ? `−${dmg} HP` : `+${Math.abs(dmg)} Défense`;
+      zone.appendChild(div);
+      zone.scrollTop = zone.scrollHeight;
+      setTimeout(() => div.remove(), 700);
+    }
+
+    function ajouterEvent(texte, couleur) {
+      const log = document.getElementById('event-log');
+      const div = document.createElement('div');
+      div.className = 'event-item recent';
+      div.innerHTML = `<div class="event-dot ${couleur || ''}"></div><span>${texte}</span>`;
+      log.prepend(div);
+      setTimeout(() => div.classList.remove('recent'), 3000);
+    }
+
+    function ajouterHistorique(joueur, texte, score) {
+      const id = joueur === 'joueur' ? 'historique-joueur' : 'historique-ennemi';
+      const liste = document.getElementById(id);
+      // Vider le message initial
+      if (liste.children.length === 1 && liste.children[0].style.color) {
+        liste.innerHTML = '';
+      }
+      const div = document.createElement('div');
+      div.className = 'historique-item';
+      div.innerHTML = `${texte} <span class="score-tag">(${score}/100)</span>`;
+      liste.prepend(div);
+    }
+
+    // ══════════════════════════════════════════════════
+    // APPEL IA
+    // ══════════════════════════════════════════════════
+
+
+
+    function construirePrompt(texteJoueur, typeAction) {
+      const j = ETAT.joueur, e = ETAT.ennemi;
+      const contexte = ETAT.chronique.slice(-3).join(' ');
+
+      const descriptions = {
+        atk: `Le joueur tente une ATTAQUE contre l'ennemi.`,
+        def: `Le joueur tente une DÉFENSE pour protéger son royaume.`,
+        eco: `Le joueur choisit de CONSOLIDER ses ressources ce tour.`,
+        sab: `Le joueur tente un SABOTAGE contre l'ennemi.`,
+        all: `Le joueur invoque un MERCENAIRE ou ALLIÉ.`
+      };
+
+      return `Tu es le Juge suprême d'un jeu de guerre médiéval basé sur l'éloquence. 
+Tour ${ETAT.tour}. Action : ${descriptions[typeAction]}
+
+CONTEXTE GUERRE : "${contexte || 'La guerre vient de commencer.'}"
+
+ÉTAT ACTUEL :
+- ${j.nom} (joueur) : ${j.hp}HP, ${j.or} or, ${j.soldats} soldats, moral ${j.moral}%
+- ${e.nom} (ennemi) : ${e.hp}HP, ${e.or} or, ${e.soldats} soldats, moral ${e.moral}%
+
+TEXTE DU JOUEUR : "${texteJoueur}"
+
+RÈGLES D'ÉVALUATION :
+- Score éloquence 0-100 basé sur : créativité, cohérence narrative, richesse du vocabulaire, pertinence stratégique
+- Un texte vide ou banal = score 10-25
+- Un texte correct = 40-60
+- Un texte brillant = 70-90
+- Un chef-d'œuvre = 91-100
+
+CALCUL DES EFFETS selon type "${typeAction}" :
+- atk : dmg = score/5 + 5 à score/3 + 10 (dégâts sur HP ennemi), soldats_perdus_joueur = 2-8
+- def : dmg = -(score/4 + 5) (dégâts BLOQUÉS au prochain tour), def_bonus temporaire
+- eco : dmg = 0, or_gagne = 30 + score/5, vivres_gagne = 15 + score/10
+- sab : dmg sur ressources ennemi (or ou soldats), coût 30 or joueur
+- all : soldats_gagne = 10 + score/5, coût 60 or, dmg immédiat = score/6
+
+Réponds UNIQUEMENT en JSON strictement valide (pas de backticks, pas de markdown) :
+{
+  "score": <0-100>,
+  "dmg": <nombre entier, positif=dégâts HP ennemi, négatif=bloqué>,
+  "verdict": "<2-3 phrases épiques et poétiques justifiant le score, en français médiéval soutenu, max 100 mots>",
+  "effet_special": "<description courte d'un effet secondaire si score > 75, sinon vide>",
+  "ressources": {
+    "joueur_or_delta": <nombre>,
+    "joueur_soldats_delta": <nombre>,
+    "joueur_moral_delta": <nombre entre -20 et 20>,
+    "ennemi_or_delta": <nombre, 0 sauf sabotage>,
+    "ennemi_soldats_delta": <nombre, 0 sauf sabotage ou all>,
+    "ennemi_moral_delta": <nombre entre -20 et 20>
+  }
+}`;
+    }
+
+    async function construireChronique() {
+      const prompt = `Tu es un chroniqueur médiéval légendaire. Voici les événements d'une guerre :
+
+${ETAT.chronique.join('\n')}
+
+Écris une CHRONIQUE ÉPIQUE en 150-200 mots résumant cette guerre, en prose poétique et soutenue. Mets en valeur les moments les plus brillants, les tournants décisifs, les actes héroïques ou perfides. Nomme les royaumes et leurs exploits. Commence par "En ces temps troublés…" Réponds uniquement avec le texte de la chronique, sans guillemets.`;
+
+      const resp = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 500,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+      const data = await resp.json();
+      return data.content?.find(b => b.type === 'text')?.text || 'La chronique sera écrite par les siècles à venir.';
+    }
+
+    // ══════════════════════════════════════════════════
+    // SOUMISSION + RÉSOLUTION
+    // ══════════════════════════════════════════════════
+
+    async function soumettre(auto = false) {
+      if (ETAT.soumis) return;
+      ETAT.soumis = true;
+      clearInterval(ETAT.timerInterval);
+
+      const texte = document.getElementById('texte-action').value.trim();
+      const type = ETAT.actionType;
+
+      document.getElementById('btn-soumettre').disabled = true;
+      document.querySelectorAll('.action-tab').forEach(t => t.disabled = true);
+      document.getElementById('texte-action').disabled = true;
+
+      if (auto && !texte) {
+        ajouterMsg('<em>Le temps est écoulé. Le Roi reste silencieux, paralysé par l\'hésitation…</em>', 'ia');
+      } else if (texte) {
+        ajouterMsg(texte, 'joueur');
+      }
+
+      // Simuler l'adversaire (en attendant vrai multijoueur)
+      const textesEnnemi = [
+        "Nos archers ont pris position sur les remparts dès l'aube. Chaque flèche décochée porte le serment de nos ancêtres.",
+        "J'envoie mes cavaliers par le flanc nord, là où les vigiles dorment encore. La surprise sera totale.",
+        "Nos forges ont travaillé toute la nuit. Demain, nos soldats porteront le fer le plus tranchant de ce monde.",
+        "Un espion a glissé de la belladone dans leurs tonneaux d'eau. Qu'ils souffrent avant de tomber.",
+        "Nos murailles ont résisté à dix sièges. Qu'ils viennent, nous leur offrirons la gloire du trépas.",
+        "J'ai fait appel aux Frères de la Lame, mercenaires sans pitié qui n'ont jamais perdu une bataille campée."
+      ];
+      const texteE = textesEnnemi[Math.floor(Math.random() * textesEnnemi.length)];
+
+      document.getElementById('attente-adv').style.display = 'flex';
+      await new Promise(r => setTimeout(r, 800));
+      document.getElementById('attente-adv').style.display = 'none';
+
+      ajouterMsg(texteE, 'ennemi');
+
+      // Évaluation IA
+      const texteFinal = texte || 'Le roi reste silencieux.';
+      const resultat = await appellerIA(construirePrompt(texteFinal, type));
+
+      // Appliquer les effets
+      const j = ETAT.joueur, e = ETAT.ennemi;
+      const r = resultat.ressources || {};
+
+      // Dégâts sur HP ennemi
+      if (resultat.dmg > 0 && (type === 'atk' || type === 'all')) {
+        const dmgFinal = Math.max(1, Math.floor(resultat.dmg * (1 - e.def / 200)));
+        e.hp = Math.max(0, e.hp - dmgFinal);
+        j.totalDmgInflige += dmgFinal;
+        ETAT.chronique.push(`Tour ${ETAT.tour} — ${j.nom} attaque (score ${resultat.score}/100) : ${resultat.verdict} [${dmgFinal} dégâts infligés]`);
+        ajouterVerdict(resultat.verdict, resultat.score, dmgFinal, 'atk');
+        ajouterEvent(`⚔ Tour ${ETAT.tour} : ${dmgFinal} dégâts infligés à ${e.nom}`, 'rouge');
+      } else if (type === 'def') {
+        ETAT.chronique.push(`Tour ${ETAT.tour} — ${j.nom} se défend (score ${resultat.score}/100) : ${resultat.verdict}`);
+        ajouterVerdict(resultat.verdict, resultat.score, -(Math.abs(resultat.dmg) || 10), 'def');
+        j.def = Math.min(80, j.def + 5);
+        ajouterEvent(`🛡 Tour ${ETAT.tour} : ${j.nom} renforce ses défenses`, 'bleu');
+      } else if (type === 'eco') {
+        const orG = Math.max(20, (r.joueur_or_delta || 0) || 40);
+        const viG = Math.max(10, 15);
+        j.or += orG; j.vivres += viG;
+        ETAT.chronique.push(`Tour ${ETAT.tour} — ${j.nom} consolide (score ${resultat.score}/100). +${orG} or, +${viG} vivres.`);
+        ajouterVerdict(resultat.verdict || 'Les coffres se remplissent et les greniers débordent.', resultat.score, 0, 'eco');
+        ajouterEvent(`💰 Tour ${ETAT.tour} : ${j.nom} économise +${orG} or`, 'vert');
+      } else if (type === 'sab') {
+        if (j.or >= 30) {
+          j.or -= 30;
+          const sabEffet = Math.floor(resultat.score / 4);
+          e.or = Math.max(0, e.or - sabEffet);
+          e.soldats = Math.max(0, e.soldats - Math.floor(sabEffet / 2));
+          ETAT.chronique.push(`Tour ${ETAT.tour} — ${j.nom} sabote (score ${resultat.score}/100) : ${resultat.verdict} [-${sabEffet} or ennemi]`);
+          ajouterVerdict(resultat.verdict, resultat.score, 0, 'sab');
+          ajouterEvent(`🕵 Tour ${ETAT.tour} : Sabotage — ${sabEffet} or volé à ${e.nom}`, 'violet');
+        }
+      } else if (type === 'all') {
+        if (j.or >= 60) {
+          j.or -= 60;
+          const renforts = Math.floor(10 + resultat.score / 5);
+          j.soldats += renforts;
+          const dmgAll = Math.max(1, Math.floor(resultat.dmg || resultat.score / 6));
+          e.hp = Math.max(0, e.hp - dmgAll);
+          j.totalDmgInflige += dmgAll;
+          ETAT.chronique.push(`Tour ${ETAT.tour} — ${j.nom} invoque des mercenaires (score ${resultat.score}/100). +${renforts} soldats, ${dmgAll} dégâts.`);
+          ajouterVerdict(resultat.verdict, resultat.score, dmgAll, 'atk');
+          ajouterEvent(`⚡ Tour ${ETAT.tour} : Mercenaire +${renforts} soldats, ${dmgAll} dégâts`, 'rouge');
+        }
+      }
+
+      // Appliquer deltas ressources
+      j.moral = Math.max(0, Math.min(100, j.moral + (r.joueur_moral_delta || 0)));
+      e.moral = Math.max(0, Math.min(100, e.moral + (r.ennemi_moral_delta || 0)));
+      if (r.joueur_soldats_delta) j.soldats = Math.max(0, j.soldats + r.joueur_soldats_delta);
+      if (r.ennemi_soldats_delta) e.soldats = Math.max(0, e.soldats + r.ennemi_soldats_delta);
+      if (r.ennemi_or_delta) e.or = Math.max(0, e.or + r.ennemi_or_delta);
+
+      // Mise à jour score
+      if (resultat.score > j.meilleurScore) j.meilleurScore = resultat.score;
+
+      // Effets ennemi aléatoires sur joueur
+      const eDmg = Math.floor(Math.random() * 15 + 8);
+      j.hp = Math.max(0, j.hp - eDmg);
+      e.totalDmgInflige += eDmg;
+      ETAT.chronique.push(`Tour ${ETAT.tour} — ${e.nom} contre-attaque et inflige ${eDmg} dégâts.`);
+      ajouterEvent(`🔥 Tour ${ETAT.tour} : ${e.nom} inflige ${eDmg} dégâts en retour`, 'rouge');
+
+      // Régénération ressources
+      j.or += 15; j.vivres += 10; j.soldats = Math.min(j.soldats + 3, 999);
+      e.or += 15; e.vivres += 10; e.soldats = Math.min(e.soldats + 3, 999);
+
+      updateUI();
+
+      // Historique
+      const labelAction = { atk: 'Attaque', def: 'Défense', eco: 'Économie', sab: 'Sabotage', all: 'Mercenaire' };
+      ajouterHistorique('joueur', `Tour ${ETAT.tour} — ${labelAction[type]}`, resultat.score);
+
+      // Vérifier fin de partie
+      if (e.hp <= 0 || j.hp <= 0) {
+        setTimeout(() => finDePartie(), 1200);
+        return;
+      }
+
+      // Prochain tour
+      setTimeout(() => {
+        ETAT.tour++;
+        ETAT.soumis = false;
+        ETAT.actionType = 'atk';
+        changerAction('atk');
+        document.getElementById('texte-action').value = '';
+        document.getElementById('texte-action').disabled = false;
+        document.getElementById('char-count').textContent = '0';
+        document.getElementById('btn-soumettre').disabled = false;
+        document.querySelectorAll('.action-tab').forEach(t => t.disabled = false);
+        ajouterMsg(`Tour ${ETAT.tour} — La bataille continue. Quelle sera ta prochaine stratégie ?`, 'ia');
+        demarrerChrono();
+        updateUI();
+      }, 1500);
+    }
+
+    // ══════════════════════════════════════════════════
+    // FIN DE PARTIE
+    // ══════════════════════════════════════════════════
+
+    async function finDePartie() {
+      clearInterval(ETAT.timerInterval);
+      const j = ETAT.joueur, e = ETAT.ennemi;
+      const vainqueur = j.hp > 0 ? j : e;
+      const perdu = j.hp > 0 ? e : j;
+
+      document.getElementById('fin-vainqueur-nom').textContent = vainqueur.nom;
+      document.getElementById('fin-sous').textContent = `a triomphé après ${ETAT.tour} tour${ETAT.tour > 1 ? 's' : ''} de guerre`;
+      document.getElementById('fin-crown').textContent = j.hp > 0 ? '👑' : '💀';
+      document.getElementById('fin-titre').textContent = j.hp > 0 ? '⚔ Victoire ! ⚔' : '☠ Défaite ☠';
+      document.getElementById('stat-tours').textContent = ETAT.tour;
+      document.getElementById('stat-meilleur-score').textContent = j.meilleurScore;
+      document.getElementById('stat-dmg-joueur').textContent = j.totalDmgInflige;
+      document.getElementById('stat-dmg-ennemi').textContent = e.totalDmgInflige;
+
+      document.getElementById('modal-fin').classList.add('open');
+
+      // Génération chronique
+      const chronique = await construireChronique();
+      document.getElementById('chronique-texte').textContent = chronique;
+    }
+
+    // ══════════════════════════════════════════════════
+    // INIT
+    // ══════════════════════════════════════════════════
+
+
+
+  </script>
+
+
+</body>
+
+</html>
